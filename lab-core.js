@@ -1,10 +1,6 @@
-/* معمل C++ — lab-core.js: محاكي C++ صغير (tokenizer + parser + interpreter)
-   بيفهم: int/double/string/bool/char, عمليات حسابية ومنطقية, cout, cin, if/else, for, while, do-while
-   شغال بالكامل في المتصفح. مش compiler حقيقي: بيعلم الأساسيات بس. */
 (function (global) {
 'use strict';
 
-/* ---------- القيم ---------- */
 function V(t, v) { return { t: t, v: v }; }
 function num(v) { return v.t === 'int' || v.t === 'double' || v.t === 'char' || v.t === 'bool'; }
 function toDouble(v) {
@@ -35,7 +31,7 @@ function show(v) {
   }
   return String(v.v);
 }
-function cppStr(s) { /* داخل double quotes في رسائل الخطأ */ return '"' + s + '"'; }
+function cppStr(s) {  return '"' + s + '"'; }
 
 function arith(op, a, b) {
   if (a.t === 'string' || b.t === 'string') {
@@ -91,7 +87,6 @@ function compare(op, a, b) {
   throw new Error('مقارنة غريبة');
 }
 
-/* ---------- المحلل اللغوي (tokenizer) ---------- */
 var OPS3 = ['<<=', '>>='];
 var OPS2 = ['<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '++', '--', '+=', '-=', '*=', '/=', '%='];
 function tokenize(src) {
@@ -99,7 +94,7 @@ function tokenize(src) {
   while (i < src.length) {
     var c = src[i];
     if (/\s/.test(c)) { i++; continue; }
-    if (c === '/' && src[i + 1] === '/') break; // تعليق: باقي السطر
+    if (c === '/' && src[i + 1] === '/') break;
     if (c === '"') {
       var j = i + 1, s = '';
       while (j < src.length && src[j] !== '"') {
@@ -146,7 +141,6 @@ function tokenize(src) {
   return toks;
 }
 
-/* ---------- parser + interpreter ---------- */
 var TYPES = ['int', 'double', 'string', 'bool', 'char', 'float', 'long'];
 
 function Parser(toks, st) {
@@ -162,7 +156,6 @@ Parser.prototype.expect = function (v) {
 };
 Parser.prototype.is = function (v) { var tk = this.peek(); return tk && tk.v === v; };
 
-/* تعبيرات */
 Parser.prototype.expr = function () { return this.orExpr(); };
 Parser.prototype.orExpr = function () {
   var a = this.andExpr();
@@ -214,7 +207,7 @@ Parser.prototype.postfix = function () {
     if (!v._lvalue) throw new Error('++/-- بتشتغل على متغيرات بس');
     var old = V(v.t, v.v);
     this.bump(v._lvalue, op === '++' ? 1 : -1);
-    v = old; // postfix بترجع القيمة قبل الزيادة
+    v = old;
   }
   return v;
 };
@@ -253,7 +246,6 @@ Parser.prototype.bump = function (name, delta) {
   return V(varr.t, varr.v);
 };
 
-/* عبارات */
 Parser.prototype.declare = function (type) {
   var realType = type === 'float' || type === 'long' ? 'double' : type;
   while (true) {
@@ -265,7 +257,7 @@ Parser.prototype.declare = function (type) {
     var val;
     if (this.is('=')) { this.next(); val = this.expr(); }
     else val = V(realType, def[realType]);
-    // تحويل نوع بسيط
+
     if (realType === 'int') {
       if (!num(val)) throw new Error('مش ينفع تحط ' + val.t + ' في متغير int');
       val = V('int', Math.trunc(toDouble(val)));
@@ -321,7 +313,7 @@ Parser.prototype.assignOrExpr = function () {
 Parser.prototype.statement = function (topLevel) {
   var tk = this.peek();
   if (!tk) return;
-  // تصريح متغير
+
   if (tk.k === 'id' && TYPES.indexOf(tk.v) !== -1 && this.peek(1) && this.peek(1).k === 'id') {
     this.declare(this.next().v);
     this.expect(';');
@@ -412,7 +404,6 @@ Parser.prototype.ifStmt = function () {
   }
 };
 
-/* تخطي فرع من غير تنفيذ: ننفذه على نسخة ظل من الحالة، ونقدّم المؤشر بس */
 Parser.prototype.shadow = function () {
   return { vars: JSON.parse(JSON.stringify(this.st.vars)), out: this.st.out, input: this.st.input.slice(), lines: this.st.lines };
 };
@@ -462,7 +453,7 @@ Parser.prototype.doStmt = function () {
     this.i = bodyStart;
     try { this.statement(false); }
     catch (e) {
-      if (e && e.__cnt) { /* continue */ }
+      if (e && e.__cnt) {  }
       else if (e && e.__brk) { this.expectWhileTail(); break; }
       else throw e;
     }
@@ -476,7 +467,7 @@ Parser.prototype.doStmt = function () {
 };
 Parser.prototype.expectWhileTail = function () {
   this.expect('while'); this.expect('(');
-  // نحسب الشرط على نسخة ظل عشان نعدّي المؤشر بس
+
   var p2 = new Parser(this.t, this.shadow());
   p2.i = this.i;
   p2.suppressBC = true;
@@ -488,7 +479,7 @@ Parser.prototype.forStmt = function () {
   this.expect('for');
   this.expect('(');
   var beforeInit = Object.keys(this.st.vars);
-  // init
+
   var tk = this.peek();
   if (tk.k === 'id' && TYPES.indexOf(tk.v) !== -1 && this.peek(1) && this.peek(1).k === 'id') {
     this.declare(this.next().v); this.expect(';');
@@ -496,8 +487,8 @@ Parser.prototype.forStmt = function () {
     this.assignOrExprNoSemi(); this.expect(';');
   } else this.next();
   var condStart = this.i;
-  var keepBody = Object.keys(this.st.vars); // init vars تعيش طول اللوب
-  // امسح هيدر الـ for: الفاصلة المنقوطة التانية وقوس القفل
+  var keepBody = Object.keys(this.st.vars);
+
   var depth = 0, incrStart = -1, headerEnd = -1;
   for (var j = condStart; j < this.t.length; j++) {
     var tv = this.t[j].v;
@@ -515,14 +506,14 @@ Parser.prototype.forStmt = function () {
   var iter = 0;
   while (true) {
     if (++iter > 100000) throw new Error('لوب for عدت 100000 لفة — غالباً شرط الوقف غلط');
-    this.cleanVars(keepBody); // متغيرات جسم اللوب بتتعمل من جديد كل لفة
+    this.cleanVars(keepBody);
     this.i = condStart;
     var cond = this.is(';') ? V('bool', true) : this.expr();
     if (!truthy(cond)) break;
     this.i = bodyStart;
     try { this.statement(false); }
     catch (e) {
-      if (e && e.__cnt) { /* continue: هننفذ الـ increment تحت */ }
+      if (e && e.__cnt) {  }
       else if (e && e.__brk) break;
       else throw e;
     }
@@ -532,7 +523,7 @@ Parser.prototype.forStmt = function () {
       p3.assignOrExprNoSemi();
     }
   }
-  // عدّي جسم اللوب من غير تنفيذ، وبعدين نظف متغيرات اللوب (init و body) زي سكوب C++
+
   this.i = bodyStart;
   this.skipBranch();
   this.cleanVars(beforeInit);
@@ -558,7 +549,6 @@ Parser.prototype.assignOrExprNoSemi = function () {
   this.expr();
 };
 
-/* ---------- الواجهة ---------- */
 function freshState() {
   return { vars: {}, out: '', input: [], newOut: false, lines: 0 };
 }

@@ -1,4 +1,3 @@
-/* Curriculum part 2: arrays & strings, functions, pointers, structs, OOP, STL, capstone */
 var CURRICULUM = window.CURRICULUM || [];
 CURRICULUM.push(
 {

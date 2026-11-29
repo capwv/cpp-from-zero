@@ -1,9 +1,7 @@
-/* معمل C++ التفاعلي — lab.js: سجل البنيات، المهام الموجهة، واجهة الترمنال */
 (function (global) {
 'use strict';
 var C = global.CPP_CORE;
 
-/* ---------- سجل البنيات (help + إحصائية الهيرو) ---------- */
 var COMMANDS = [
   ['int x = 5;', 'يعرّف متغير عدد صحيح'],
   ['double d = 3.14;', 'يعرّف متغير عدد عشري'],
@@ -28,7 +26,6 @@ var COMMANDS = [
 
 var HELP_TEXT = COMMANDS.map(function (c) { return { text: '  ' + c[0] + '  —  ' + c[1], cls: 't-dim' }; });
 
-/* ---------- المهام الموجهة ---------- */
 function outSince(s) { return s.out.slice(s._mOut || 0); }
 var MISSIONS = [
   { id: 'first-var', title: 'أول متغير ليك',
@@ -101,7 +98,6 @@ var MISSIONS = [
 
 global.CPP_LAB_META = { constructs: COMMANDS.length - 5, missions: MISSIONS.length };
 
-/* ---------- dispatcher ---------- */
 function runLine(s, line) {
   var trimmed = line.trim();
   if (!trimmed) return { lines: [] };
@@ -127,7 +123,7 @@ function runLine(s, line) {
     s.input = s.input.concat(vals);
     return { lines: [{ text: '📥 طابور المدخلات: [ ' + s.input.join(' , ') + ' ] — cin هيقرا منهم بالترتيب', cls: 't-hint' }] };
   }
-  // سطر C++ حقيقي
+
   try {
     var before = s.out.length;
     C.runCpp(s, trimmed);
@@ -143,7 +139,6 @@ function runLine(s, line) {
 global.CPP_LAB_RUN = runLine;
 global.CPP_MISSIONS = MISSIONS;
 
-/* ---------- واجهة الترمنال (متصفح بس) ---------- */
 if (typeof document === 'undefined') return;
 
 var LAB_KEY = 'cpp-zero-lab-v1';

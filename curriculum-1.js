@@ -1,4 +1,3 @@
-/* Curriculum part 1: intro, setup, first program, variables, io, conditions, loops */
 var CURRICULUM = window.CURRICULUM || [];
 CURRICULUM.push(
 {
