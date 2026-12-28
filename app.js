@@ -76,10 +76,12 @@
       var seg = parts[i].split(/('[^']*'|"[^"\n]*")/g);
       for (var j = 0; j < seg.length; j++) {
         if (j % 2 === 1) { seg[j] = '<span class="s">' + seg[j] + '</span>'; continue; }
-        seg[j] = seg[j]
-          .replace(KW_RE, '<span class="k">$1</span>')
-          .replace(/(^|[\s(])(#\w+)/gm, '$1<span class="n">$2</span>')
-          .replace(/\b(\d+(?:\.\d+)?)\b/g, '<span class="n">$1</span>');
+        seg[j] = seg[j].replace(new RegExp('(^|[\\s(])(#\\w+)|\\b(\\d+(?:\\.\\d+)?)\\b|' + KW_RE.source, 'gm'), function (m, pre, hash, num, kw) {
+          if (hash) return (pre || '') + '<span class="n">' + hash + '</span>';
+          if (num) return '<span class="n">' + num + '</span>';
+          if (kw) return '<span class="k">' + kw + '</span>';
+          return m;
+        });
       }
       parts[i] = seg.join('');
     }
